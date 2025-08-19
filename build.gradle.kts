@@ -16,8 +16,10 @@ repositories {
 
 dependencies {
     testImplementation(kotlin("test"))
+    testCompileOnly("org.github.paperspigot:paperspigot-api:1.8.8-R0.1-20160806.221350-1")
 
     compileOnly("org.github.paperspigot:paperspigot-api:1.8.8-R0.1-20160806.221350-1")
+    compileOnly("net.dmulloy2:ProtocolLib:5.1.0")
 }
 
 tasks.test {
