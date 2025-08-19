@@ -20,7 +20,7 @@ class HotbarLayout {
      * Define a new slot at the given index.
      */
     fun slot(index: Int, block: HotbarSlot.() -> Unit) {
-        val slot = HotbarSlot().apply(block)
+        val slot = HotbarSlot(this).apply(block)
         slots[index] = slot
     }
 

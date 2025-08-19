@@ -1,6 +1,8 @@
 package org.rph.core.inventory.hotbar
 
-class HotbarSlot {
+class HotbarSlot(
+    private val parent: HotbarLayout
+) {
     private val states = mutableMapOf<Int, HotbarSlotState>()
     private var currentStateIndex: Int = 0
 
@@ -18,6 +20,7 @@ class HotbarSlot {
     fun setState(index: Int) {
         if (states.containsKey(index)) {
             currentStateIndex = index
+            parent.apply()
         } else {
             throw IllegalArgumentException("No hotbar state defined for index $index")
         }

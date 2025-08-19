@@ -5,6 +5,7 @@ import com.comphenix.protocol.ProtocolLibrary
 import com.comphenix.protocol.events.ListenerPriority
 import com.comphenix.protocol.events.PacketEvent
 import com.comphenix.protocol.events.PacketAdapter
+import com.comphenix.protocol.wrappers.EnumWrappers
 import org.bukkit.Bukkit
 import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
@@ -115,6 +116,47 @@ object HotbarAPI : Listener {
         ) {
             override fun onPacketReceiving(event: PacketEvent) {
                 handleInteract(event.player)
+            }
+        })
+
+        manager.addPacketListener(object : PacketAdapter(
+            plugin, ListenerPriority.HIGHEST,
+            PacketType.Play.Client.BLOCK_DIG
+        ) {
+            override fun onPacketReceiving(event: PacketEvent) {
+                val player = event.player
+                if (!activeLayouts.containsKey(player.uniqueId)) {
+                    return
+                }
+
+                val digType = event.packet.playerDigTypes.read(0)
+                if (digType == EnumWrappers.PlayerDigType.DROP_ITEM || digType == EnumWrappers.PlayerDigType.DROP_ALL_ITEMS) {
+                    event.isCancelled = true
+                }
+            }
+        })
+
+        manager.addPacketListener(object : PacketAdapter(
+            plugin, ListenerPriority.HIGHEST,
+            PacketType.Play.Client.WINDOW_CLICK
+        ) {
+            override fun onPacketReceiving(event: PacketEvent) {
+                val player = event.player
+                if (!activeLayouts.containsKey(player.uniqueId)) {
+                    return
+                }
+
+                val mode = event.packet.integers.read(3)
+
+                val cancel = when (mode) {
+                    0, 1, 2, 3, 4, 5, 6 -> true
+                    else -> false
+                }
+
+                if (cancel) {
+                    event.isCancelled = true
+                    Bukkit.getScheduler().runTask(plugin) { player.updateInventory() }
+                }
             }
         })
     }
