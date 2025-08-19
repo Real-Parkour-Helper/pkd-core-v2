@@ -28,8 +28,8 @@ class HotbarLayout {
      * Get the slot at the given index.
      * Throws an exception if the slot does not exist.
      */
-    fun getSlot(index: Int): HotbarSlot {
-        return slots[index] ?: throw IllegalArgumentException("No hotbar slot defined for index $index")
+    fun getSlot(index: Int): HotbarSlot? {
+        return slots[index]
     }
 
     /**
