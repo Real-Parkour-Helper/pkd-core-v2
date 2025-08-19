@@ -45,6 +45,7 @@ object HotbarAPI : Listener {
             layout()
         }
         activeLayouts[player.uniqueId] = instance
+        player.inventory.clear()
         instance.apply()
     }
 
@@ -145,6 +146,10 @@ object HotbarAPI : Listener {
                 if (!activeLayouts.containsKey(player.uniqueId)) {
                     return
                 }
+
+                val slot = event.packet.integers.read(1) - 36
+                val activeSlot = activeLayouts[player.uniqueId]?.getSlot(slot)
+                if (slot < 0 || activeSlot == null) return
 
                 val mode = event.packet.integers.read(3)
 
