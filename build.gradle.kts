@@ -1,9 +1,10 @@
 plugins {
     kotlin("jvm") version "2.1.10"
+    `maven-publish`
 }
 
 group = "org.rph"
-version = "1.0.0"
+version = "1.0.1"
 
 repositories {
     mavenCentral()
@@ -23,8 +24,21 @@ dependencies {
 }
 
 tasks.test {
-    useJUnitPlatform()
+    // no testing
 }
 kotlin {
     jvmToolchain(8)
+}
+
+java {
+    withSourcesJar()
+    withJavadocJar() // for Kotlin this is an empty stub unless you add Dokka; still harmless
+}
+
+publishing {
+    publications {
+        create<MavenPublication>("maven") {
+            from(components["java"])
+        }
+    }
 }
