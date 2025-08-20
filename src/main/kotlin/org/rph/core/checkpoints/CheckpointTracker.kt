@@ -9,7 +9,8 @@ class CheckpointTracker(
     checkpointLocations: List<Location>,
     players: List<Player>,
     private val allowSkipping: Boolean = false,
-    private val onCheckpoint: (Player, Int) -> Unit
+    private val onCheckpoint: (Player, Int) -> Unit,
+    private val onFinished: (Player) -> Unit
 ) {
 
     private var tickCounter = 0
@@ -42,13 +43,23 @@ class CheckpointTracker(
                 val nextCheckpoint = followingCheckpoints.firstOrNull() ?: continue
                 if (location.distance(nextCheckpoint) < 2.5) {
                     checkpointMap[player.uniqueId] = currentCheckpoint + 1
-                    onCheckpoint(player, currentCheckpoint + 1) // do something with this
+
+                    if (followingCheckpoints.size == 1) {
+                        onFinished(player)
+                    } else {
+                        onCheckpoint(player, currentCheckpoint + 1) // do something with this
+                    }
                 }
             } else {
                 for ((index, nextCheckpoint) in followingCheckpoints.withIndex()) {
                     if (location.distance(nextCheckpoint) < 2.5) {
                         checkpointMap[player.uniqueId] = currentCheckpoint + index + 1
-                        onCheckpoint(player, currentCheckpoint + index + 1) // do something with this
+
+                        if (index == followingCheckpoints.size - 1) {
+                            onFinished(player)
+                        } else {
+                            onCheckpoint(player, currentCheckpoint + index + 1) // do something with this
+                        }
                         break // Only update to the first reachable checkpoint
                     }
                 }
