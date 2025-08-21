@@ -23,6 +23,10 @@ class CheckpointTracker(
         }
     }
 
+    fun resetTickCounter() {
+        tickCounter = 0
+    }
+
     /**
      * Run the tick which check for checkpoint updates
      */

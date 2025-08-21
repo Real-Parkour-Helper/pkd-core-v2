@@ -4,7 +4,7 @@ plugins {
 }
 
 group = "org.rph"
-version = "1.2.2"
+version = "1.4.0"
 
 repositories {
     mavenCentral()
@@ -12,6 +12,10 @@ repositories {
     maven {
         name = "papermc"
         url = uri("https://repo.papermc.io/repository/maven-public/")
+    }
+
+    maven {
+        url = uri("https://libraries.minecraft.net/")
     }
 }
 
@@ -21,6 +25,7 @@ dependencies {
 
     compileOnly("org.github.paperspigot:paperspigot-api:1.8.8-R0.1-20160806.221350-1")
     compileOnly("net.dmulloy2:ProtocolLib:5.1.0")
+    compileOnly("com.mojang:authlib:1.5.21")
 }
 
 tasks.test {
