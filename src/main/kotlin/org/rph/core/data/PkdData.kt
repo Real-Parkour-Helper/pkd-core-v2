@@ -28,7 +28,8 @@ object PkdData {
         val length: Int,
         val frontDoor: Point3,
         val backDoor: Point3,
-        val checkpoints: List<Point3> = emptyList()
+        val checkpoints: List<Point3> = emptyList(),
+        val deathPlane: Int?
     )
 
     data class RoomAsset(
