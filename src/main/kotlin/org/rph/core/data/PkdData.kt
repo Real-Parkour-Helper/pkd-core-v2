@@ -41,6 +41,12 @@ object PkdData {
         val meta: RoomMeta?
     )
 
+    data class DoorSchematic(
+        val map: String,
+        val front: Boolean,
+        val schem: Path
+    )
+
     private val gson = Gson()
 
     private lateinit var root: Path
@@ -48,6 +54,7 @@ object PkdData {
 
     private val byName = mutableMapOf<String, RoomAsset>()
     private val byMap = mutableMapOf<String, MutableList<String>>()
+    private val doors = mutableMapOf<String, MutableList<DoorSchematic>>()
 
     fun init(cfg: PkdConfig) {
         if (Files.isDirectory(cfg.folderOverride)) {
@@ -101,6 +108,7 @@ object PkdData {
     fun rooms(map: String = "All"): List<String> = byMap[map] ?: emptyList()
     fun get(name: String): RoomAsset? = byName[name]
     fun openSchematic(name: String): InputStream? = get(name)?.let { Files.newInputStream(it.schem) }
+    fun doors(map: String): MutableList<DoorSchematic> = doors[map] ?: mutableListOf()
 
     fun find(query: String): List<String> {
         val q = query.lowercase()
@@ -132,7 +140,7 @@ object PkdData {
 
     // other
     private fun buildIndex() {
-        byName.clear(); byMap.clear()
+        byName.clear(); byMap.clear(); doors.clear()
 
         val schemRoot = root.resolve("schematics")
         require(Files.isDirectory(schemRoot)) { "Missing schematics/ in $root" }
@@ -163,6 +171,21 @@ object PkdData {
         }
         byMap.values.forEach { it.sort() }
         println("Loaded ${byName.size} room assets across ${byMap.size} maps.")
+
+        val doorRoot = root.resolve("doors")
+        require(Files.isDirectory(doorRoot)) { "Missing doors/ in $root" }
+
+        Files.list(doorRoot).use { maps ->
+            maps.filter { Files.isDirectory(it) }.forEach { mapDir ->
+                val mapName = mapDir.fileName.toString()
+                Files.list(mapDir).use { files ->
+                    files.filter { Files.isRegularFile(it) && it.fileName.toString().endsWith(".schematic", true) }
+                        .forEach { schem ->
+                            doors.getOrPut(mapName) { mutableListOf() }.add(DoorSchematic(mapName, "door_front" in schem.fileName.toString(), schem))
+                        }
+                }
+            }
+        }
     }
 
     private fun verifySha256(zipPath: Path, shaFile: Path) {
