@@ -31,7 +31,10 @@ class BoostManager(
         applyBoost(player)
         onSuccess()
         lastBoostTime = now
-        cooldownTask = CooldownAPI.startCooldownVisuals(player, cooldown, onCooldownEnd)
+        cooldownTask = CooldownAPI.startCooldownVisuals(player, cooldown) {
+            lastBoostTime = 0L
+            onCooldownEnd()
+        }
     }
 
     fun stopCooldown() {
