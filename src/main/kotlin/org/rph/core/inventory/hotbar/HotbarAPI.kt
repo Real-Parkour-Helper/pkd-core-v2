@@ -133,6 +133,7 @@ object HotbarAPI : Listener {
                 val digType = event.packet.playerDigTypes.read(0)
                 if (digType == EnumWrappers.PlayerDigType.DROP_ITEM || digType == EnumWrappers.PlayerDigType.DROP_ALL_ITEMS) {
                     event.isCancelled = true
+                    event.player.updateInventory()
                 }
             }
         })
