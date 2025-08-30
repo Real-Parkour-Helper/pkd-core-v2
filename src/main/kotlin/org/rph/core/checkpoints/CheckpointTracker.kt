@@ -10,7 +10,8 @@ class CheckpointTracker(
     players: List<Player>,
     private val allowSkipping: Boolean = false,
     private val onCheckpoint: (Player, Int) -> Unit,
-    private val onFinished: (Player) -> Unit
+    private val onFinished: (Player) -> Unit,
+    private val tickPrecision: Int = 2
 ) {
 
     private var tickCounter = 0
@@ -31,7 +32,7 @@ class CheckpointTracker(
      * Run the tick which check for checkpoint updates
      */
     fun tick() {
-        if (++tickCounter % 2 != 0) return
+        if (++tickCounter % tickPrecision != 0) return
 
         for (player in Bukkit.getOnlinePlayers()) {
             val location = player.location
